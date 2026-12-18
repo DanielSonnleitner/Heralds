@@ -1,0 +1,5 @@
+{
+  "name": "heralds-prototype",
+  "version": "0.0.0",
+  "description": "Throwaway test: delivers messages from a Heralds prototype host to the session."
+}

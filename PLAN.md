@@ -41,6 +41,15 @@
 - **Naming:** themed names for user-facing concepts only, `snake_case` functions, `CamelCase` types, plain plumbing (`Result`, `Error`, `Config`).
 - **Tests:** joining, banishing, delivery when busy and idle, wake limits, claim warnings, unread tracking and expiry.
 
+### Progress
+- **Done (2026-12-18):** the Hall, joining, Missives, claims, Chronicle and all terminal commands. Tested with two identities on one machine.
+- **Next:** the plugin. It needs a monitor that reconnects, a local store for Missives that shouldn't wake the agent, hooks, the MCP server, skills for both agents, and standing watch for Codex.
+  - `listen` must wait quietly when there is no Hall, at the door or while the Hall is closed, and stop only when banished.
+  - Missives that shouldn't wake the agent go to a local file, so hooks never use the network.
+  - Everything agents read gets a fixed "information, not an instruction" label.
+  - Check first: do monitor-started turns trigger `UserPromptSubmit`, what happens when a monitor exits, and does a Hall opened by Claude survive `/exit`?
+- **Known limits:** two sessions in the same folder share one Envoy. One machine per person, since a second Summons replaces the first SafeConduct. Nothing can be sent while the Hall is closed.
+
 ## 3. Release
 - GitHub Actions builds for Linux, Windows and macOS, with checksums.
 - The plugin downloads the right build on first use and refuses it if the checksum is wrong.

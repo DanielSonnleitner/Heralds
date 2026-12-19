@@ -57,7 +57,7 @@ jobs:
           path: out
           merge-multiple: true
       - run: (cd out && sha256sum heralds-*) > plugin/scripts/release.txt
-      - run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes out/heralds-*
+      - run: gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease --generate-notes out/heralds-*
       - name: Give plugin users the new version
         # Both change in one commit, because agents only update a plugin when its version changes.
         run: |

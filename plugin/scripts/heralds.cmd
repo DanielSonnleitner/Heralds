@@ -3,7 +3,7 @@ rem The same as the heralds script next to it, for programs that start us withou
 setlocal
 if defined HERALDS_BIN set "program=%HERALDS_BIN%" & goto run
 set "file="
-for /f "usebackq tokens=1,2" %%a in (`findstr /e "windows-x86_64.exe" "%~dp0release.txt"`) do set "expected=%%a" & set "file=%%b"
+for /f "usebackq tokens=1,2" %%a in (`findstr /l "windows-x86_64.exe" "%~dp0release.txt"`) do set "expected=%%a" & set "file=%%b"
 if not defined file set "program=heralds" & goto run
 set "program=%LOCALAPPDATA%\heralds\%file%"
 if exist "%program%" goto run

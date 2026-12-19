@@ -31,7 +31,8 @@ check() {
     launcher=$1
     rm -rf "$work/data"
     echo "$sum  $file" > "$work/scripts/release.txt"
-    [ -z "$(echo '{}' | "$launcher" hook 2>&1)" ] && [ ! -e "$work/data/heralds" ] || fail "a hook must not download or complain"
+    said=$(echo '{}' | "$launcher" hook 2>&1) || fail "a hook must not fail: $said"
+    [ -z "$said" ] && [ ! -e "$work/data/heralds" ] || fail "a hook must not download or complain: $said"
     "$launcher" --version | grep -q '^heralds ' || fail "must download and run"
     mv "$work/releases" "$work/offline"
     "$launcher" --version | grep -q '^heralds ' || fail "must not download twice"

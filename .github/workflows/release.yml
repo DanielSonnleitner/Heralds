@@ -21,7 +21,7 @@ jobs:
         shell: bash
     env:
       # Windows machines may lack the C runtime, so it is built in.
-      RUSTFLAGS: ${{ runner.os == 'Windows' && '-C target-feature=+crt-static' || '' }}
+      RUSTFLAGS: ${{ startsWith(matrix.os, 'windows') && '-C target-feature=+crt-static' || '' }}
     steps:
       - uses: actions/checkout@v7
       - name: The tag must match the version

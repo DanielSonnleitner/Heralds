@@ -4,7 +4,7 @@ set -eu
 built=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-cp -r "$(dirname "$0")/../plugin/scripts" "$work/scripts"
+cp -R "$(dirname "$0")/../plugin/scripts" "$work/scripts"
 unset HERALDS_BIN
 export XDG_DATA_HOME="$work/data" LOCALAPPDATA="$work/data"
 case "$(uname -s)" in

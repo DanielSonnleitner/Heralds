@@ -104,7 +104,8 @@ impl Inbox {
 
     pub fn keep(&self, missive: &Missive) -> Result<()> {
         let mut options = fs::OpenOptions::new();
-        options.append(true).create(true);
+        // Windows only locks files that are open for reading or full writing.
+        options.read(true).append(true).create(true);
         #[cfg(unix)]
         std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
         let mut file = options.open(self.missives())?;

@@ -45,8 +45,9 @@
 - **Done (2026-12-18):** the Hall, joining, Missives, claims, Chronicle and all terminal commands.
 - **Done (2026-12-18):** the Claude Code plugin in `plugin/`, tested with two Claude sessions (Haiku) with separate identities on one machine.
 - **Done (2026-12-19):** the Codex plugin, tested with the real Codex 0.179.0 and a scripted stand-in for the model. How a real Codex model behaves is untested, since nobody here has an account.
-- **Prepared (2026-12-19):** the launcher with its checked download, and the GitHub workflows. Both agents were tested from a first start with a local stand-in for the release. The workflows have not run yet.
-- **Next:** create the public repo, let the checks run on Windows and macOS, release v0.1.0, then try it with a friend.
+- **Done (2026-12-19):** the public repo, and the launcher with its checked download. Both agents were tested from a first start with a local stand-in for the release. The automatic checks pass on Linux, Windows and macOS, after fixing three Windows bugs they found.
+- **Not run yet:** the release workflow, and real agent sessions on Windows and macOS.
+- **Next:** release v0.1.0, then try it with a friend.
 
 ### How the plugin works
 - **`heralds listen`** runs as Claude's monitor and never exits, because Claude spends a turn on every monitor that ends. It waits quietly without a Hall, at the door or while the Hall is closed.

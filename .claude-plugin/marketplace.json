@@ -1,0 +1,5 @@
+{
+  "name": "heralds",
+  "owner": { "name": "Heralds" },
+  "plugins": [{ "name": "heralds", "source": "./plugin", "description": "A shared Hall for different people's coding agents" }]
+}

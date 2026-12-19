@@ -4,6 +4,10 @@ use serde::{Deserialize, Serialize};
 pub const ALPN: &[u8] = b"heralds/1";
 pub const MAX_REQUEST: usize = 64 * 1024;
 
+// Refusals that a listener must tell apart.
+pub const AT_DOOR: &str = "You are at the door. The Sovereign must admit you first.";
+pub const BANISHED: &str = "You are banished from this Hall.";
+
 /// Every request carries the sender's SafeConduct, so connections need no state.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Envelope {
@@ -131,7 +135,7 @@ pub struct Envoy {
     pub last_seen: i64,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Missive {
     pub id: i64,
     pub sent_at: i64,

@@ -2,7 +2,7 @@
 use crate::protocol::*;
 use anyhow::{Context, Result, anyhow};
 use iroh::{
-    Endpoint, EndpointAddr,
+    Endpoint, EndpointAddr, TransportAddr,
     endpoint::{Connection, RecvStream},
 };
 use serde::de::DeserializeOwned;
@@ -12,7 +12,7 @@ use tokio::{
     time::timeout,
 };
 
-const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
+const ATTEMPT_TIMEOUT: Duration = Duration::from_secs(5);
 
 pub struct Link {
     endpoint: Endpoint,
@@ -21,12 +21,18 @@ pub struct Link {
 
 impl Link {
     pub async fn open(endpoint: Endpoint, hall: EndpointAddr) -> Result<Self> {
-        let connection = timeout(CONNECT_TIMEOUT, endpoint.connect(hall, ALPN))
-            .await
-            .ok()
-            .and_then(Result::ok)
-            .context("Can't reach the Hall. The Sovereign may have adjourned it, or their machine is off.")?;
-        Ok(Self { endpoint, connection })
+        // Single attempts sometimes get stuck. Nothing was sent yet, so trying again is safe.
+        // The second one ignores the remembered relay, in case the Hall has moved to another.
+        let attempts = [hall.clone(), hall.id.into(), hall];
+        let mut failure = anyhow!("no answer");
+        for address in attempts {
+            match timeout(ATTEMPT_TIMEOUT, endpoint.connect(address, ALPN)).await {
+                Ok(Ok(connection)) => return Ok(Self { endpoint, connection }),
+                Ok(Err(error)) => failure = error.into(),
+                Err(_) => {}
+            }
+        }
+        Err(failure.context("Can't reach the Hall. The Sovereign may have adjourned it, or their machine is off."))
     }
 
     pub async fn request(&self, envelope: &Envelope) -> Result<Reply> {
@@ -38,6 +44,18 @@ impl Link {
         send.write_all(&serde_json::to_vec(envelope)?).await?;
         send.finish()?;
         Ok(Stream { lines: BufReader::new(receive).lines(), message: PhantomData })
+    }
+
+    /// The Hall's address without the parts that only work on this network.
+    pub async fn relay(&self) -> Option<EndpointAddr> {
+        let hall = self.endpoint.remote_info(self.connection.remote_id()).await?;
+        let relays: Vec<_> = hall.addrs().map(|known| known.addr().clone()).filter(TransportAddr::is_relay).collect();
+        (!relays.is_empty()).then(|| EndpointAddr::from_parts(hall.id(), relays))
+    }
+
+    /// Ends this connection, but keeps the endpoint for the next one.
+    pub fn leave(self) {
+        self.connection.close(0u32.into(), b"");
     }
 
     pub async fn close(self) {

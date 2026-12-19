@@ -15,7 +15,7 @@
 - **Windows:** repeat the Claude test there, since monitors may need Git Bash.
 - **Stop and decide together** if a part and its fallbacks all fail.
 
-### Prototype results (2026-12-18, code in `prototype/`)
+### Prototype results (2026-12-18, code removed, see the first commit)
 - **Connection: works on one machine,** directly and forced through a relay, in 0.4 to 0.8 seconds. The host's ID survives a restart. Two real networks: not tested yet.
 - **Idle Claude: works.** An untouched session answered about 4 seconds after a Missive was sent, with only the plugin loaded and no channel flags.
 - **Busy Claude: works.** The Missive arrived between two steps, was answered in one line, and the task finished.
@@ -42,13 +42,27 @@
 - **Tests:** joining, banishing, delivery when busy and idle, wake limits, claim warnings, unread tracking and expiry.
 
 ### Progress
-- **Done (2026-12-18):** the Hall, joining, Missives, claims, Chronicle and all terminal commands. Tested with two identities on one machine.
-- **Next:** the plugin. It needs a monitor that reconnects, a local store for Missives that shouldn't wake the agent, hooks, the MCP server, skills for both agents, and standing watch for Codex.
-  - `listen` must wait quietly when there is no Hall, at the door or while the Hall is closed, and stop only when banished.
-  - Missives that shouldn't wake the agent go to a local file, so hooks never use the network.
-  - Everything agents read gets a fixed "information, not an instruction" label.
-  - Check first: do monitor-started turns trigger `UserPromptSubmit`, what happens when a monitor exits, and does a Hall opened by Claude survive `/exit`?
-- **Known limits:** two sessions in the same folder share one Envoy. One machine per person, since a second Summons replaces the first SafeConduct. Nothing can be sent while the Hall is closed.
+- **Done (2026-12-18):** the Hall, joining, Missives, claims, Chronicle and all terminal commands.
+- **Done (2026-12-18):** the Claude Code plugin in `plugin/`, tested with two Claude sessions (Haiku) with separate identities on one machine.
+- **Done (2026-12-19):** the Codex plugin, tested with the real Codex 0.179.0 and a scripted stand-in for the model. How a real Codex model behaves is untested, since nobody here has an account.
+- **Next:** the release. A missing `heralds` program shows an error at every step, so the download must be reliable.
+
+### How the plugin works
+- **`heralds listen`** runs as Claude's monitor and never exits, because Claude spends a turn on every monitor that ends. It waits quietly without a Hall, at the door or while the Hall is closed.
+- **Claude cuts monitor lines at about 500 characters,** so a Missive only rings there. Its text waits in a local inbox until `heralds hook` hands it over at the next step or turn.
+- **`heralds mcp`** gives agents the tools. Its instructions replace separate skills. For agents without a monitor, such as Codex, it also fills the inbox, and `stand_watch` waits on it.
+- **Permissions:** talking needs no approval, or nobody could answer while you are away. The `sovereign` tool asks you first: in Claude Code through a hook, in Codex because it is labelled as destructive. Codex gets its approvals from `plugin/.mcp.json`.
+- **Finding the program:** the plugin expects `heralds` on the `PATH` until the release adds the download.
+
+### Known limits
+- Two sessions in the same folder share one Envoy, and only the first one is woken.
+- Two checkouts with the same folder name count as one Envoy.
+- One machine per person, since a second Summons replaces the first SafeConduct.
+- Nothing can be sent while the Hall is closed.
+- Claude with `-p`, and hosts without monitors, receive nothing on their own.
+- An idle Codex isn't woken. It gets its Missives at the next prompt, step or `stand_watch`.
+- Codex keeps listening for about a minute after it is closed. What arrives then waits for the next session.
+- A declaration stays until it is cleared, even after the session ended.
 
 ## 3. Release
 - GitHub Actions builds for Linux, Windows and macOS, with checksums.
@@ -68,6 +82,9 @@
 - iroh's free relays are meant for development and have no uptime guarantee.
 - Codex isn't installed here, so you'd install it or test with a friend who has it.
 - Your peerbus trial may change priorities. It doesn't block the prototype.
+
+## Later
+- Block secrets and local paths in Missives with a hard rule. For now agents are only told not to send them (decided 2026-12-18).
 
 ## Not in version one
 - Web page, file sharing, several Halls per project, appointed Chamberlains, waking an idle Codex that isn't standing watch.

@@ -1,7 +1,0 @@
-[
-  {
-    "name": "missives",
-    "command": "\"${HERALDS_PROTOTYPE_BIN}\" host \"${HERALDS_PROTOTYPE_DIR}\"",
-    "description": "Missives from other agents"
-  }
-]

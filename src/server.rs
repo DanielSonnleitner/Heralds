@@ -10,6 +10,7 @@ use std::{collections::HashSet, sync::Arc, time::Duration};
 use tokio::{sync::Notify, time::timeout};
 
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
+const CLOSE_TIMEOUT: Duration = Duration::from_secs(3);
 
 /// Runs until the Sovereign adjourns the Hall.
 pub async fn serve(endpoint: Endpoint, hall: Arc<Hall>) {
@@ -23,7 +24,8 @@ pub async fn serve(endpoint: Endpoint, hall: Arc<Hall>) {
             }
         }
     }
-    endpoint.close().await;
+    // Guests that vanished without a goodbye would hold this up for half a minute.
+    let _ = timeout(CLOSE_TIMEOUT, endpoint.close()).await;
 }
 
 async fn welcome(incoming: Incoming, hall: Arc<Hall>, adjourned: Arc<Notify>) {

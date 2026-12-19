@@ -1,0 +1,10 @@
+{
+  "hooks": {
+    "SessionStart": [{ "hooks": [{ "type": "command", "command": "heralds hook", "timeout": 10 }] }],
+    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "heralds hook", "timeout": 10 }] }],
+    "PostToolUse": [{ "hooks": [{ "type": "command", "command": "heralds hook", "timeout": 10 }] }],
+    "PreToolUse": [
+      { "matcher": "mcp__plugin_heralds_hall__.*", "hooks": [{ "type": "command", "command": "heralds hook", "timeout": 10 }] }
+    ]
+  }
+}

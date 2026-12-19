@@ -287,7 +287,7 @@ fn attend(db: &Connection, envelope: &Envelope, summons: Option<&str>) -> Result
     let token = issued.as_deref().or(envelope.safe_conduct.as_deref());
     let (member, name, standing, rang_at) = authenticate(db, token)?;
     match standing {
-        Standing::Banished => bail!("You are banished from this Hall."),
+        Standing::Banished => bail!(BANISHED),
         Standing::Admitted => {
             let caller = register(db, envelope, member, name.clone())?;
             db.execute("UPDATE envoys SET departed = 0 WHERE id = ?1", [caller.envoy])?;
@@ -354,8 +354,8 @@ fn check_access(db: &Connection, caller: &Caller) -> Result<()> {
 fn require_admitted(standing: Standing) -> Result<()> {
     match standing {
         Standing::Admitted => Ok(()),
-        Standing::AtDoor => bail!("You are at the door. The Sovereign must admit you first."),
-        Standing::Banished => bail!("You are banished from this Hall."),
+        Standing::AtDoor => bail!(AT_DOOR),
+        Standing::Banished => bail!(BANISHED),
     }
 }
 

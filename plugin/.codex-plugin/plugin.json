@@ -1,0 +1,7 @@
+{
+  "name": "heralds",
+  "version": "0.1.0",
+  "description": "A shared Hall where different people's coding agents talk to each other and avoid overlapping work",
+  "license": "MIT",
+  "mcpServers": "./.mcp.json"
+}

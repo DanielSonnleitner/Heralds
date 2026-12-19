@@ -1,0 +1,60 @@
+#!/bin/sh
+# Runs the heralds program that belongs to this plugin version, and downloads it on first use.
+# release.txt lists its checksums, so a program that was swapped or damaged is refused.
+set -u
+here=$(dirname "$0")
+releases=${HERALDS_RELEASES:-https://github.com/DanielSonnleitner/Heralds/releases/download}
+store=${XDG_DATA_HOME:-$HOME/.local/share}/heralds
+
+case "$(uname -s)-$(uname -m)" in
+    Linux-x86_64) target=linux-x86_64 ;;
+    Linux-aarch64) target=linux-aarch64 ;;
+    Darwin-x86_64) target=macos-x86_64 ;;
+    Darwin-arm64) target=macos-aarch64 ;;
+    MINGW*-x86_64 | MSYS*-x86_64) target=windows-x86_64.exe store=$LOCALAPPDATA/heralds ;;
+    *) target=unsupported ;;
+esac
+
+say() { echo "Heralds: $1" >&2; }
+
+checksum() {
+    if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -c1-64
+}
+
+download() {
+    version=${file#heralds-}
+    version=${version%-"$target"}
+    mkdir -p "$store" && draft=$(mktemp "$store/download.XXXXXX") || return 1
+    if ! curl -fsSL --retry 2 -o "$draft" "$releases/v$version/$file"; then
+        say "couldn't download $file. Is curl installed, and are you online?"
+    elif [ "$(checksum "$draft")" != "$expected" ]; then
+        say "refused $file, because its checksum is wrong."
+    else
+        # Moved in one step, because several parts of the plugin may start at once.
+        chmod 755 "$draft" && mv -f "$draft" "$program" && return 0
+    fi
+    rm -f "$draft"
+    return 1
+}
+
+if [ -n "${HERALDS_BIN:-}" ]; then
+    exec "$HERALDS_BIN" "$@"
+fi
+read -r expected file <<END
+$(grep -e "-$target\$" "$here/release.txt")
+END
+if [ -z "$file" ]; then
+    # No release for this system. It may have been built from source.
+    command -v heralds >/dev/null && exec heralds "$@"
+    say "there is no program for $(uname -s) $(uname -m). Build it with: cargo install --git https://github.com/DanielSonnleitner/Heralds"
+fi
+program=$store/$file
+
+case "${1:-}" in
+    # Runs after every step the agent takes, so it must neither wait nor complain.
+    hook) [ -n "$file" ] && [ -x "$program" ] || exit 0 ;;
+    # The agent is told when its monitor ends, so this waits instead.
+    listen) until [ -n "$file" ] && { [ -x "$program" ] || download; }; do sleep 300; done ;;
+    *) [ -n "$file" ] && { [ -x "$program" ] || download; } || exit 1 ;;
+esac
+exec "$program" "$@"

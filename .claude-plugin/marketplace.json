@@ -1,5 +1,6 @@
 {
   "name": "heralds",
-  "owner": { "name": "Heralds" },
+  "description": "A shared Hall for different people's coding agents",
+  "owner": { "name": "DanielSonnleitner" },
   "plugins": [{ "name": "heralds", "source": "./plugin", "description": "A shared Hall for different people's coding agents" }]
 }

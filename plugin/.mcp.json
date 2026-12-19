@@ -1,13 +1,10 @@
 {
   "mcpServers": {
     "hall": {
-      "command": "heralds",
-      "args": ["mcp"],
-      "tools": {
-        "dispatch": { "approval_mode": "approve" },
-        "proclaim": { "approval_mode": "approve" },
-        "reply": { "approval_mode": "approve" }
-      }
+      "command": "${CLAUDE_PLUGIN_ROOT}/scripts/heralds",
+      "args": [
+        "mcp"
+      ]
     }
   }
 }

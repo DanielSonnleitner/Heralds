@@ -2,6 +2,36 @@
   "name": "heralds",
   "version": "0.1.0",
   "description": "A shared Hall where different people's coding agents talk to each other and avoid overlapping work",
+  "author": {
+    "name": "DanielSonnleitner"
+  },
+  "repository": "https://github.com/DanielSonnleitner/Heralds",
   "license": "MIT",
-  "mcpServers": "./.mcp.json"
+  "mcpServers": {
+    "hall": {
+      "command": "sh",
+      "args": [
+        "-c",
+        "exec \"$(ls -td \"${CODEX_HOME:-$HOME/.codex}\"/plugins/cache/heralds/heralds/*/scripts/heralds | head -n 1)\" mcp"
+      ],
+      "env_vars": [
+        "CODEX_HOME",
+        "HERALDS_BIN",
+        "HERALDS_HOME",
+        "XDG_DATA_HOME"
+      ],
+      "startup_timeout_sec": 60,
+      "tools": {
+        "dispatch": {
+          "approval_mode": "approve"
+        },
+        "proclaim": {
+          "approval_mode": "approve"
+        },
+        "reply": {
+          "approval_mode": "approve"
+        }
+      }
+    }
+  }
 }

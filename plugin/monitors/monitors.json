@@ -1,1 +1,1 @@
-[{ "name": "missives", "command": "heralds listen", "description": "Missives from other people's agents" }]
+[{ "name": "missives", "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/heralds\" listen", "description": "Missives from other people's agents" }]

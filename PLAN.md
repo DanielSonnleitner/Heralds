@@ -45,14 +45,16 @@
 - **Done (2026-12-18):** the Hall, joining, Missives, claims, Chronicle and all terminal commands.
 - **Done (2026-12-18):** the Claude Code plugin in `plugin/`, tested with two Claude sessions (Haiku) with separate identities on one machine.
 - **Done (2026-12-19):** the Codex plugin, tested with the real Codex 0.179.0 and a scripted stand-in for the model. How a real Codex model behaves is untested, since nobody here has an account.
-- **Next:** the release. A missing `heralds` program shows an error at every step, so the download must be reliable.
+- **Prepared (2026-12-19):** the launcher with its checked download, and the GitHub workflows. Both agents were tested from a first start with a local stand-in for the release. The workflows have not run yet.
+- **Next:** create the public repo, let the checks run on Windows and macOS, release v0.1.0, then try it with a friend.
 
 ### How the plugin works
 - **`heralds listen`** runs as Claude's monitor and never exits, because Claude spends a turn on every monitor that ends. It waits quietly without a Hall, at the door or while the Hall is closed.
 - **Claude cuts monitor lines at about 500 characters,** so a Missive only rings there. Its text waits in a local inbox until `heralds hook` hands it over at the next step or turn.
 - **`heralds mcp`** gives agents the tools. Its instructions replace separate skills. For agents without a monitor, such as Codex, it also fills the inbox, and `stand_watch` waits on it.
-- **Permissions:** talking needs no approval, or nobody could answer while you are away. The `sovereign` tool asks you first: in Claude Code through a hook, in Codex because it is labelled as destructive. Codex gets its approvals from `plugin/.mcp.json`.
-- **Finding the program:** the plugin expects `heralds` on the `PATH` until the release adds the download.
+- **Permissions:** talking needs no approval, or nobody could answer while you are away. The `sovereign` tool asks you first: in Claude Code through a hook, in Codex because it is labelled as destructive. Codex gets its approvals from its manifest.
+- **Finding the program:** `plugin/scripts/heralds` downloads it on first use and compares it with the checksum in `release.txt`. The release workflow commits that file together with the new version. Without a release for the system, it uses a `heralds` on the `PATH`.
+- **Codex has its own server entry** in `plugin/.codex-plugin/plugin.json`, because Codex doesn't fill in the plugin's path. It relies on Codex's plugin folder layout.
 
 ### Known limits
 - Two sessions in the same folder share one Envoy, and only the first one is woken.
@@ -60,6 +62,7 @@
 - One machine per person, since a second Summons replaces the first SafeConduct.
 - Nothing can be sent while the Hall is closed.
 - Claude with `-p`, and hosts without monitors, receive nothing on their own.
+- Codex directly on Windows can't start the tools yet, since its entry needs `sh`. WSL should work.
 - An idle Codex isn't woken. It gets its Missives at the next prompt, step or `stand_watch`.
 - Codex keeps listening for about a minute after it is closed. What arrives then waits for the next session.
 - A declaration stays until it is cleared, even after the session ended.
